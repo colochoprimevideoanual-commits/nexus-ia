@@ -3,45 +3,62 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nexus IA • Híbrido (Gemini + Gemma 2B)</title>
+  <title>Nexus IA • Asistente Multimodal y Offline</title>
   <link rel="manifest" href="manifest.json" />
   <style>
+    :root{
+      --accent:#0284c7;
+      --accent2:#10b981;
+      --bg:#060b16;
+    }
     *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
-    body{background:#060b16;color:#f1f5f9;height:100vh;display:flex;flex-direction:column;overflow:hidden;position:relative}
+    body{background:var(--bg);color:#f1f5f9;height:100vh;display:flex;flex-direction:column;overflow:hidden;position:relative;transition:background .4s}
     .aurora{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
     .blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.26;animation:drift 16s infinite alternate ease-in-out}
-    .b1{width:420px;height:420px;background:#0284c7;top:-100px;left:-80px}
-    .b2{width:380px;height:380px;background:#10b981;bottom:-90px;right:-60px;animation-delay:-5s}
+    .b1{width:420px;height:420px;background:var(--accent);top:-100px;left:-80px}
+    .b2{width:380px;height:380px;background:var(--accent2);bottom:-90px;right:-60px;animation-delay:-5s}
     .b3{width:320px;height:320px;background:#6366f1;top:40%;left:45%;animation-delay:-10s}
     @keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(35px,-25px) scale(1.12)}}
 
-    header{position:relative;z-index:10;background:rgba(13,22,38,.72);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.08);padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+    header{position:relative;z-index:10;background:rgba(13,22,38,.74);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.08);padding:10px 18px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
     .brand{display:flex;align-items:center;gap:10px}
-    .logo-dot{width:12px;height:12px;border-radius:50%;background:#38bdf8;box-shadow:0 0 12px #38bdf8}
-    h1{font-size:1.12rem;font-weight:700;color:#f8fafc}
-    .nav-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-    .pill-btn{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#e2e8f0;padding:7px 13px;border-radius:99px;font-size:.8rem;font-weight:600;cursor:pointer;transition:.2s}
-    .pill-btn:hover{background:rgba(56,189,248,.2);border-color:#38bdf8}
-    .pill-btn:disabled{opacity:.5;cursor:not-allowed}
+    .logo-dot{width:12px;height:12px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+    h1{font-size:1.1rem;font-weight:700;color:#f8fafc}
+    .ig-link{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);color:#fff;text-decoration:none;font-size:.76rem;font-weight:700;padding:4px 10px;border-radius:99px;transition:.2s}
+    .ig-link:hover{transform:scale(1.05);opacity:.92}
+
+    .nav-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+    .pill-btn{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#e2e8f0;padding:6px 12px;border-radius:99px;font-size:.78rem;font-weight:600;cursor:pointer;transition:.2s}
+    .pill-btn:hover{background:rgba(255,255,255,.16)}
+    .pill-btn.active{background:rgba(16,185,129,.25);border-color:#34d399;color:#a7f3d0}
     .sos-btn{background:rgba(239,68,68,.18);border:1px solid rgba(248,113,113,.45);color:#fecaca}
-    .net-badge{font-size:.78rem;padding:5px 11px;border-radius:99px;background:rgba(15,23,42,.85);border:1px solid rgba(255,255,255,.1);color:#94a3b8}
+    .net-badge{font-size:.75rem;padding:5px 10px;border-radius:99px;background:rgba(15,23,42,.85);border:1px solid rgba(255,255,255,.1);color:#94a3b8}
 
-    #chat{position:relative;z-index:5;flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px;max-width:820px;width:100%;margin:0 auto}
-    .msg{padding:14px 18px;border-radius:18px;max-width:84%;line-height:1.6;font-size:.95rem;white-space:pre-wrap;animation:fadeIn .25s ease}
+    /* Selector de colores */
+    .theme-dots{display:flex;align-items:center;gap:5px;padding:4px 8px;background:rgba(0,0,0,.25);border-radius:99px}
+    .tdot{width:14px;height:14px;border-radius:50%;cursor:pointer;border:1.5px solid rgba(255,255,255,.5)}
+
+    #chat{position:relative;z-index:5;flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:14px;max-width:840px;width:100%;margin:0 auto}
+    .msg{padding:13px 17px;border-radius:18px;max-width:84%;line-height:1.6;font-size:.94rem;white-space:pre-wrap;animation:fadeIn .25s ease}
     @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-    .user{background:linear-gradient(135deg,#0284c7,#0369a1);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
-    .ai{background:rgba(19,31,54,.8);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);color:#f1f5f9;align-self:flex-start;border-bottom-left-radius:4px}
+    .user{background:linear-gradient(135deg,var(--accent),#0369a1);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+    .ai{background:rgba(19,31,54,.82);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);color:#f1f5f9;align-self:flex-start;border-bottom-left-radius:4px}
+    .msg img{max-width:220px;border-radius:10px;display:block;margin-bottom:8px}
 
-    .bottom-dock{position:relative;z-index:10;background:rgba(11,19,34,.8);backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.08);padding:10px 16px 14px}
-    .chips{display:flex;gap:8px;overflow-x:auto;max-width:820px;margin:0 auto 10px;padding-bottom:4px;scrollbar-width:none}
+    .bottom-dock{position:relative;z-index:10;background:rgba(11,19,34,.84);backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.08);padding:10px 16px 14px}
+    .chips{display:flex;gap:8px;overflow-x:auto;max-width:840px;margin:0 auto 8px;scrollbar-width:none}
     .chips::-webkit-scrollbar{display:none}
-    .chip{background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.3);color:#bae6fd;padding:6px 13px;border-radius:99px;font-size:.8rem;white-space:nowrap;cursor:pointer;transition:.2s}
-    .chip:hover{background:rgba(56,189,248,.25);color:#fff}
-    form{display:flex;gap:10px;max-width:820px;margin:0 auto}
-    input{flex:1;padding:12px 15px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(6,11,22,.85);color:#fff;font-size:.95rem;outline:none}
-    input:focus{border-color:#38bdf8}
-    .send-btn{background:linear-gradient(135deg,#0284c7,#10b981);color:#fff;border:none;padding:0 22px;border-radius:12px;font-weight:700;cursor:pointer}
-    .send-btn:disabled{opacity:.45;cursor:not-allowed}
+    .chip{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);color:#cbd5e1;padding:5px 12px;border-radius:99px;font-size:.78rem;white-space:nowrap;cursor:pointer}
+    .chip:hover{background:rgba(255,255,255,.16);color:#fff}
+
+    #file-preview{max-width:840px;margin:0 auto 8px;display:none;align-items:center;gap:10px;background:rgba(2,132,199,.18);border:1px solid rgba(56,189,248,.4);padding:6px 12px;border-radius:10px;font-size:.82rem}
+    form{display:flex;gap:8px;max-width:840px;margin:0 auto;align-items:center}
+    .icon-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#e2e8f0;width:42px;height:42px;border-radius:12px;font-size:1.1rem;cursor:pointer;flex-shrink:0}
+    .icon-btn:hover{background:rgba(255,255,255,.18)}
+    .icon-btn.recording{background:#dc2626;border-color:#fca5a5;animation:pulse 1s infinite}
+    @keyframes pulse{50%{opacity:.6}}
+    input[type="text"]{flex:1;padding:11px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(6,11,22,.85);color:#fff;font-size:.94rem;outline:none}
+    .send-btn{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;height:42px;padding:0 18px;border-radius:12px;font-weight:700;cursor:pointer}
 
     .modal{position:fixed;inset:0;background:rgba(3,7,16,.84);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
     .modal.open{display:flex}
@@ -55,29 +72,46 @@
   <div class="aurora"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
 
   <header>
-    <div class="brand"><div class="logo-dot"></div><h1>Nexus IA</h1></div>
+    <div class="brand">
+      <div class="logo-dot"></div>
+      <h1>Nexus IA</h1>
+      <a class="ig-link" href="https://www.instagram.com/rlevano7?avpt=MWhjbzR2aWo3d29sdw==" target="_blank" rel="noopener">📸 Instagram</a>
+    </div>
     <div class="nav-actions">
-      <button class="pill-btn" id="offline-btn" onclick="loadGemma()">📥 Descargar Gemma 2B</button>
-      <button class="pill-btn" onclick="openBreath()">🫁 Respirar 4-7-8</button>
-      <button class="pill-btn" onclick="clearChat()">🗑️</button>
+      <div class="theme-dots" title="Cambiar color del tema">
+        <div class="tdot" style="background:#0284c7" onclick="setTheme('#0284c7','#10b981','#060b16')"></div>
+        <div class="tdot" style="background:#8b5cf6" onclick="setTheme('#8b5cf6','#ec4899','#0b0716')"></div>
+        <div class="tdot" style="background:#10b981" onclick="setTheme('#10b981','#059669','#05120e')"></div>
+        <div class="tdot" style="background:#f59e0b" onclick="setTheme('#f59e0b','#ef4444','#140c06')"></div>
+      </div>
+      <button class="pill-btn" id="tts-btn" onclick="toggleVoiceOut()" title="Leer respuestas en voz alta">🔊 Voz: OFF</button>
+      <button class="pill-btn" id="offline-btn" onclick="loadGemma()">📥 Gemma 2B</button>
+      <button class="pill-btn" onclick="openBreath()">🫁 Respirar</button>
       <button class="pill-btn sos-btn" onclick="document.getElementById('sos-modal').classList.add('open')">🆘 Perú</button>
       <span class="net-badge" id="net-status">🟢 Online</span>
     </div>
   </header>
 
   <div id="chat">
-    <div class="msg ai">¡Hola! Con internet uso todo el poder de Gemini para responder cualquier pregunta. Si vas a salir de viaje o quieres respaldo sin conexión, pulsa "📥 Descargar Gemma 2B" arriba una sola vez.</div>
+    <div class="msg ai">¡Hola! Puedes escribirme, hablar por micrófono 🎤, adjuntar imágenes o documentos PDF/TXT 📎, cambiar los colores arriba o descargar Gemma 2B para usarme sin internet.</div>
   </div>
 
   <div class="bottom-dock">
     <div class="chips">
       <button class="chip" onclick="quickSend('Tengo ansiedad ahora mismo, ayúdame a calmarme')">🌊 Calmar ansiedad</button>
-      <button class="chip" onclick="quickSend('Explícame un tema difícil de forma sencilla')">🧠 Aprender algo</button>
-      <button class="chip" onclick="quickSend('Ayúdame a resolver un cálculo matemático paso a paso')">📐 Resolver cálculo</button>
-      <button class="chip" onclick="quickSend('Dame ideas creativas para un proyecto')">💡 Ideas</button>
+      <button class="chip" onclick="quickSend('Resume y explica el archivo o imagen que te adjunté')">📄 Analizar archivo</button>
+      <button class="chip" onclick="quickSend('Ayúdame a resolver este problema paso a paso')">📐 Resolver cálculo</button>
+      <button class="chip" onclick="clearChat()">🗑️ Limpiar chat</button>
+    </div>
+    <div id="file-preview">
+      <span id="file-name">📎 Archivo listo</span>
+      <button type="button" onclick="clearFile()" style="margin-left:auto;background:none;border:none;color:#fca5a5;cursor:pointer;font-weight:700">✕</button>
     </div>
     <form id="chat-form">
-      <input type="text" id="prompt" placeholder="Pregúntame lo que sea..." required />
+      <input type="file" id="file-input" accept="image/*,.pdf,.txt,.csv,.js,.py,.html" style="display:none" />
+      <button type="button" class="icon-btn" title="Adjuntar imagen o documento" onclick="document.getElementById('file-input').click()">📎</button>
+      <button type="button" class="icon-btn" id="mic-btn" title="Hablar por micrófono" onclick="startDictation()">🎤</button>
+      <input type="text" id="prompt" placeholder="Escribe, habla o adjunta un archivo..." />
       <button type="submit" class="send-btn" id="send-btn">Enviar</button>
     </form>
   </div>
@@ -94,7 +128,7 @@
   <div class="modal" id="sos-modal" onclick="if(event.target===this)this.classList.remove('open')">
     <div class="m-card">
       <h3 style="color:#fca5a5;margin-bottom:8px">Líneas Gratuitas en Perú (24/7)</h3>
-      <a class="sos-link" href="tel:113">📞 Llamar al 113 (Opción 5 - Salud Mental)</a>
+            <a class="sos-link" href="tel:113">📞 Llamar al 113 (Opción 5 - Salud Mental)</a>
       <a class="sos-link" href="tel:106">🚑 Llamar al 106 (SAMU Emergencias)</a>
       <a class="sos-link" href="tel:105">🚓 Llamar al 105 (Policía Nacional)</a>
       <button class="close-m" onclick="document.getElementById('sos-modal').classList.remove('open')">Cerrar</button>
@@ -102,80 +136,101 @@
   </div>
 
   <script type="module">
-    import * as webllm from "https://esm.run/@mlc-ai/web-llm";
-
-    const chatEl=document.getElementById("chat"),form=document.getElementById("chat-form"),input=document.getElementById("prompt"),sendBtn=document.getElementById("send-btn"),netStatus=document.getElementById("net-status"),offlineBtn=document.getElementById("offline-btn");
-    const GEMMA_MODEL="gemma-2-2b-it-q4f16_1-MLC";
-    let localEngine=null;
-    let history=new Array();
-
-    const updateNet=()=>{
-      if(localEngine && !navigator.onLine) netStatus.textContent="🟢 Gemma 2B (Offline)";
-      else if(navigator.onLine) netStatus.textContent="🟢 Gemini (Online)";
-      else netStatus.textContent="🟠 Sin internet";
-    };
-    addEventListener("online",updateNet);addEventListener("offline",updateNet);updateNet();
-
-    function addMsg(txt,cls){
-      const d=document.createElement("div");d.className="msg "+cls;d.textContent=txt;
-      chatEl.appendChild(d);chatEl.scrollTop=chatEl.scrollHeight;return d;
-    }
-
-    window.loadGemma=async()=>{
-      offlineBtn.disabled=true;
-      const statusBubble=addMsg("Descargando Gemma 2B (~1.4 GB) para uso sin internet...","ai");
-      try{
-        localEngine=await webllm.CreateMLCEngine(GEMMA_MODEL,{
-          initProgressCallback:(info)=>{
-            statusBubble.textContent="Preparando Gemma 2B Offline: "+info.text;
-            chatEl.scrollTop=chatEl.scrollHeight;
-          }
-        });
-        statusBubble.textContent="✅ ¡Gemma 2B listo! Si te quedas sin internet, responderé automáticamente desde tu dispositivo.";
-        offlineBtn.textContent="✅ Gemma 2B Listo";
-        updateNet();
-      }catch(e){
-        statusBubble.textContent="No se pudo descargar Gemma 2B (usa Chrome o Edge actualizado con WebGPU).";
-        offlineBtn.disabled=false;
-      }
-    };
-
-    async function sendText(text){
-      if(!text)return;
-      input.value="";input.disabled=true;sendBtn.disabled=true;
-      addMsg(text,"user");
-      history.push({role:"user",content:text});
-      const bubble=addMsg("Pensando...","ai");
-
-      if(!navigator.onLine && localEngine){
-        const msgs=[{role:"system",content:"Eres Nexus IA (Gemma 2B), un asistente empático y útil en español. Acompaña con calidez en momentos de angustia y responde con claridad."},...history];
+    import * as webllm from "https://esm.run/@mlc-ai/web-llm ";
+const chatEl=document.getElementById("chat"),form=document.getElementById("chat-form"),input=document.getElementById("prompt"),sendBtn=document.getElementById("send-btn"),netStatus=document.getElementById("net-status"),offlineBtn=document.getElementById("offline-btn"),fileInput=document.getElementById("file-input"),filePrev=document.getElementById("file-preview"),fileNameEl=document.getElementById("file-name");
+const GEMMA_MODEL="gemma-2-2b-it-q4f16_1-MLC";
+let localEngine=null,history=new Array(),attachedFile=null,voiceOut=false;
+window.setTheme=(c1,c2,bg)=>{
+document.documentElement.style.setProperty("--accent",c1);
+document.documentElement.style.setProperty("--accent2",c2);
+document.documentElement.style.setProperty("--bg",bg);
+};
+window.toggleVoiceOut=()=>{
+voiceOut=!voiceOut;
+const b=document.getElementById("tts-btn");
+b.textContent=voiceOut?"🔊 Voz: ON":"🔊 Voz: OFF";
+b.classList.toggle("active",voiceOut);
+if(!voiceOut)speechSynthesis.cancel();
+};
+function speak(text){
+if(!voiceOut || !("speechSynthesis" in window))return;
+speechSynthesis.cancel();
+const u=new SpeechSynthesisUtterance(text.replace(/[*#]/g,""));
+u.lang="es-ES";
+speechSynthesis.speak(u);
+}
+// Lectura de imágenes o documentos adjuntos
+fileInput.onchange=(e)=>{
+const f=e.target.files.at(0);
+if(!f)return;
+if(f.size>410241024){alert("El archivo debe pesar menos de 4 MB.");return}
+const reader=new FileReader();
+reader.onload=()=>{
+const base64=reader.result.split(",").at(1);
+attachedFile={name:f.name,mimeType:f.type||"text/plain",data:base64,previewUrl:f.type.startsWith("image/")?reader.result:null};
+fileNameEl.textContent="📎 "+f.name;
+filePrev.style.display="flex";
+};
+reader.readAsDataURL(f);
+};
+window.clearFile=()=>{attachedFile=null;fileInput.value="";filePrev.style.display="none"};
+const updateNet=()=>{
+if(localEngine && !navigator.onLine)netStatus.textContent="🟢 Gemma 2B (Offline)";
+else if(navigator.onLine)netStatus.textContent="🟢 Gemini (Online)";
+else netStatus.textContent="🟠 Sin red";
+};
+addEventListener("online",updateNet);addEventListener("offline",updateNet);updateNet();
+function addMsg(txt,cls,imgUrl){
+const d=document.createElement("div");d.className="msg "+cls;
+if(imgUrl){const im=document.createElement("img");im.src=imgUrl;d.appendChild(im)}
+const span=document.createElement("span");span.textContent=txt;d.appendChild(span);
+chatEl.appendChild(d);chatEl.scrollTop=chatEl.scrollHeight;return span;
+}
+window.loadGemma=async()=>{
+offlineBtn.disabled=true;
+const sb=addMsg("Descargando Gemma 2B (~1.4 GB)...","ai");
+try{
+localEngine=await webllm.CreateMLCEngine(GEMMA_MODEL,{
+initProgressCallback:(info)=>{sb.textContent="Preparando Gemma 2B Offline: "+info.text;chatEl.scrollTop=chatEl.scrollHeight}
+});
+sb.textContent="✅ ¡Gemma 2B listo para uso sin internet!";
+offlineBtn.textContent="✅ Gemma 2B";updateNet();
+}catch(e){
+sb.textContent="No se pudo descargar Gemma 2B (requiere Chrome/Edge con WebGPU).";offlineBtn.disabled=false;
+}
+};
+async function sendText(rawText){
+const text=rawText||(attachedFile?"Analiza este archivo por favor.":"");
+if(!text && !attachedFile)return;
+const currentFile=attachedFile;
+clearFile();
+input.value="";input.disabled=true;sendBtn.disabled=true;
+addMsg(text,"user",currentFile?.previewUrl);
+history.push({role:"user",content:text,file:currentFile?{mimeType:currentFile.mimeType,data:currentFile.data}:null});
+const bubble=addMsg("Pensando...","ai");
+if(!navigator.onLine && localEngine){
+const msgs=[{role:"system",content:"Eres Nexus IA (Gemma 2B), un asistente empático y útil en español."},...history.map(m=>({role:m.role,content:m.content}))];
 const chunks=await localEngine.chat.completions.create({messages:msgs,stream:true});
 let reply="";
 for await(const ch of chunks){
-const choice=ch.choices.at(0);
-reply+=choice?.delta?.content||"";
-bubble.textContent=reply;
-chatEl.scrollTop=chatEl.scrollHeight;
+reply+=ch.choices.at(0)?.delta?.content||"";bubble.textContent=reply;chatEl.scrollTop=chatEl.scrollHeight;
 }
-history.push({role:"assistant",content:reply});
-input.disabled=false;sendBtn.disabled=false;input.focus();
-return;
+history.push({role:"assistant",content:reply});speak(reply);
+input.disabled=false;sendBtn.disabled=false;input.focus();return;
 }
 if(!navigator.onLine && !localEngine){
-bubble.textContent="Estás sin conexión y aún no descargaste Gemma 2B. Usa 'Respirar 4-7-8' arriba o llama gratis al 113 (opción 5) en Perú.";
-input.disabled=false;sendBtn.disabled=false;
-return;
+bubble.textContent="Estás sin conexión y aún no descargaste Gemma 2B. Usa 'Respirar' arriba o llama gratis al 113 opción 5 en Perú.";
+input.disabled=false;sendBtn.disabled=false;return;
 }
 try{
 const res=await fetch("/.netlify/functions/chat",{
-method:"POST",
-headers:{"Content-Type":"application/json"},
-body:JSON.stringify({messages:history})
+method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:history})
 });
 const data=await res.json();
 const reply=data.reply||data.error||"Sin respuesta.";
 bubble.textContent=reply;
 history.push({role:"assistant",content:reply});
+speak(reply);
 }catch(err){
 bubble.textContent="Error de conexión con el servidor.";
 }
@@ -184,31 +239,43 @@ input.disabled=false;sendBtn.disabled=false;input.focus();
 }
 form.onsubmit=(e)=>{e.preventDefault();sendText(input.value.trim())};
 window.quickSend=(t)=>sendText(t);
-window.clearChat=()=>{chatEl.innerHTML="";history=new Array();addMsg("Conversación reiniciada. ¿En qué te ayudo?","ai")};
-    if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
-  </script>
-
-  <script>
-    let bTimer=null;
-    function openBreath(){
-      document.getElementById("breath-modal").classList.add("open");
-      const c=document.getElementById("b-circle");
-      const cycle=()=>{
-        c.textContent="Inhala (4s)";c.style.transition="transform 4s ease-in-out";c.style.transform="scale(1.35)";
-        bTimer=setTimeout(()=>{
-          c.textContent="Mantén (7s)";
-          bTimer=setTimeout(()=>{
-            c.textContent="Exhala (8s)";c.style.transition="transform 8s ease-in-out";c.style.transform="scale(0.9)";
-            bTimer=setTimeout(cycle,8000);
-          },7000);
-        },4000);
-      };
-      cycle();
-    }
-    function closeBreath(){
-      document.getElementById("breath-modal").classList.remove("open");
-      clearTimeout(bTimer);
-    }
-  </script>
+window.clearChat=()=>{chatEl.innerHTML="";history=new Array();speechSynthesis.cancel();addMsg("Conversación reiniciada. ¿En qué te ayudo?","ai")};
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+// Dictado por voz (Micrófono)
+function startDictation(){
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){alert("Tu navegador no soporta dictado por voz (usa Chrome o Edge).");return}
+const mic=document.getElementById("mic-btn");
+const rec=new SR();
+rec.lang="es-ES";
+mic.classList.add("recording");
+rec.onresult=(e)=>{
+const transcript=e.results[0][0].transcript;
+document.getElementById("prompt").value=transcript;
+mic.classList.remove("recording");
+};
+rec.onerror=()=>mic.classList.remove("recording");
+rec.onend=()=>mic.classList.remove("recording");
+rec.start();
+}
+// Respiración 4-7-8
+let bTimer=null;
+function openBreath(){
+document.getElementById("breath-modal").classList.add("open");
+const c=document.getElementById("b-circle");
+const cycle=()=>{
+c.textContent="Inhala (4s)";c.style.transition="transform 4s ease-in-out";c.style.transform="scale(1.35)";
+bTimer=setTimeout(()=>{
+c.textContent="Mantén (7s)";
+bTimer=setTimeout(()=>{
+c.textContent="Exhala (8s)";c.style.transition="transform 8s ease-in-out";c.style.transform="scale(0.9)";
+bTimer=setTimeout(cycle,8000);
+},7000);
+},4000);
+};
+cycle();
+}
+function closeBreath(){document.getElementById("breath-modal").classList.remove("open");clearTimeout(bTimer)}
+ </script>
 </body>
 </html>
