@@ -168,19 +168,19 @@ speechSynthesis.speak(u);
 }
 // Lectura de imágenes o documentos adjuntos
 fileInput.onchange=(e)=>{
-const f=e.target.files.at(0);
+const f=e.target.files.item(0);
 if(!f)return;
 if(f.size>410241024){alert("El archivo debe pesar menos de 4 MB.");return}
 const reader=new FileReader();
 reader.onload=()=>{
 const base64=reader.result.split(",").at(1);
-attachedFile={name:f.name,mimeType:f.type||"text/plain",data:base64,previewUrl:f.type.startsWith("image/")?reader.result:null};
+window.attachedFile={name:f.name,mimeType:f.type||"text/plain",data:base64,previewUrl:f.type.startsWith("image/")?reader.result:null};
 fileNameEl.textContent="📎 "+f.name;
 filePrev.style.display="flex";
 };
 reader.readAsDataURL(f);
 };
-window.clearFile=()=>{attachedFile=null;fileInput.value="";filePrev.style.display="none"};
+window.clearFile=()=>{window.attachedFile=null;fileInput.value="";filePrev.style.display="none"};
 const updateNet=()=>{
 if(localEngine && !navigator.onLine)netStatus.textContent="🟢 Gemma 2B (Offline)";
 else if(navigator.onLine)netStatus.textContent="🟢 Gemini (Online)";
@@ -252,7 +252,7 @@ window.clearChat=()=>{chatEl.innerHTML="";history=new Array();speechSynthesis.ca
   <script>
     window.attachedFile = null;
     function handleFile(el){
-      const f = el.files.at(0);
+      const f = el.files.item(0);
       if(!f) return;
       if(f.size > 4*1024*1024){ alert("El archivo debe pesar menos de 4 MB."); return; }
       const reader = new FileReader();
