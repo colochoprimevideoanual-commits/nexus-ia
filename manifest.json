@@ -1,0 +1,8 @@
+{
+  "name": "Nexus IA • Online y Offline",
+  "short_name": "Nexus IA",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#060b16",
+  "theme_color": "#0284c7"
+}
