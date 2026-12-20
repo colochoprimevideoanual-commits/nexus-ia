@@ -109,7 +109,7 @@
     </div>
     <form id="chat-form">
       <input type="file" id="file-input" accept="image/*,.pdf,.txt,.csv,.js,.py,.html" style="display:none" />
-      <button type="button" class="icon-btn" title="Adjuntar imagen o documento" onclick="document.getElementById('file-input').click()">📎</button>
+      <label for="file-input" class="icon-btn" title="Adjuntar imagen o documento" style="display:flex;align-items:center;justify-content:center">📎</label>
       <button type="button" class="icon-btn" id="mic-btn" title="Hablar por micrófono" onclick="startDictation()">🎤</button>
       <input type="text" id="prompt" placeholder="Escribe, habla o adjunta un archivo..." />
       <button type="submit" class="send-btn" id="send-btn">Enviar</button>
@@ -240,8 +240,9 @@ input.disabled=false;sendBtn.disabled=false;input.focus();
 form.onsubmit=(e)=>{e.preventDefault();sendText(input.value.trim())};
 window.quickSend=(t)=>sendText(t);
 window.clearChat=()=>{chatEl.innerHTML="";history=new Array();speechSynthesis.cancel();addMsg("Conversación reiniciada. ¿En qué te ayudo?","ai")};
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
-// Dictado por voz (Micrófono)
+243   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+    </script>
+    <script>
 function startDictation(){
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(!SR){alert("Tu navegador no soporta dictado por voz (usa Chrome o Edge).");return}
