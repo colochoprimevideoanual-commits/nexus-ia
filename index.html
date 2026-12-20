@@ -207,9 +207,9 @@ sb.textContent="No se pudo descargar Gemma 2B (requiere Chrome/Edge con WebGPU).
 }
 };
 async function sendText(rawText){
-const text=rawText||(attachedFile?"Analiza este archivo por favor.":"");
-if(!text && !attachedFile)return;
-const currentFile=attachedFile;
+      const text=rawText||(window.attachedFile?"Analiza este archivo por favor.":"");
+      if(!text && !window.attachedFile)return;
+      const currentFile=window.attachedFile;
 clearFile();
 input.value="";input.disabled=true;sendBtn.disabled=true;
 addMsg(text,"user",currentFile?.previewUrl);
@@ -247,9 +247,28 @@ input.disabled=false;sendBtn.disabled=false;input.focus();
 form.onsubmit=(e)=>{e.preventDefault();sendText(input.value.trim())};
 window.quickSend=(t)=>sendText(t);
 window.clearChat=()=>{chatEl.innerHTML="";history=new Array();speechSynthesis.cancel();addMsg("Conversación reiniciada. ¿En qué te ayudo?","ai")};
-243   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
-    </script>
-    <script>
+    if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+  </script>
+  <script>
+    window.attachedFile = null;
+    function handleFile(el){
+      const f = el.files.at(0);
+      if(!f) return;
+      if(f.size > 4*1024*1024){ alert("El archivo debe pesar menos de 4 MB."); return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const base64 = reader.result.split(",").at(1);
+        window.attachedFile = {
+          name: f.name,
+          mimeType: f.type || "text/plain",
+          data: base64,
+          previewUrl: f.type.startsWith("image/") ? reader.result : null
+        };
+        document.getElementById("file-name").textContent = "📎 " + f.name;
+        document.getElementById("file-preview").style.display = "flex";
+      };
+      reader.readAsDataURL(f);
+    }
 function startDictation(){
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(!SR){alert("Tu navegador no soporta dictado por voz (usa Chrome o Edge).");return}
