@@ -36,8 +36,8 @@ const url = base + path + apiKey;
       })
     });
 
-    const data = await response.json();
-    const reply = data?.candidates?.at(0)?.content?.parts?.at(0)?.text || "No pude generar respuesta.";
+        const data = await response.json();
+    const reply = data?.candidates?.at(0)?.content?.parts?.at(0)?.text || ("Error API: " + (data?.error?.message || JSON.stringify(data)));
 
     return {
       statusCode: 200,
