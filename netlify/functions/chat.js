@@ -31,7 +31,7 @@ exports.handler = async (event) => {
       };
     });
 
-    const base = "https://googleapis.com";
+    const base = "https://generativelanguage.googleapis.com";
     const path = "/v1beta/models/gemini-3.5-flash-lite:generateContent?key=";
     const url = base + path + apiKey;
 
