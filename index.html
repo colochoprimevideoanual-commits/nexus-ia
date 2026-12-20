@@ -115,7 +115,7 @@
       <button type="button" onclick="clearFile()" style="margin-left:auto;background:none;border:none;color:#fca5a5;cursor:pointer;font-weight:700">✕</button>
     </div>
     <form id="chat-form">
-      <input type="file" id="file-input" accept="image/*,.pdf,.txt,.csv,.js,.py,.html" style="display:none" />
+            <input type="file" id="file-input" accept="image/*,.pdf,.txt,.csv,.js,.py,.html" style="display:none" onchange="handleFile(this)" />
       <label for="file-input" class="icon-btn" title="Adjuntar imagen o documento" style="display:flex;align-items:center;justify-content:center">📎</label>
       <button type="button" class="icon-btn" id="mic-btn" title="Hablar por micrófono" onclick="startDictation()">🎤</button>
       <input type="text" id="prompt" placeholder="Escribe, habla o adjunta un archivo..." />
